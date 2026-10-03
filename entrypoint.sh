@@ -93,6 +93,16 @@ if [ -f /opt/monday_report.sh ] && [ -f /opt/monday_format.mjs ]; then
   echo "[entrypoint] installed monday report scripts into workspace"
 fi
 
+# Install the alert scripts (Job 2): validate report CONTENT, not just delivery.
+if [ -f /opt/alert_report.sh ] && [ -f /opt/alert_format.mjs ]; then
+  cp /opt/alert_report.sh /home/node/.openclaw/workspace/alert_report.sh
+  cp /opt/alert_format.mjs /home/node/.openclaw/workspace/alert_format.mjs
+  chmod 755 /home/node/.openclaw/workspace/alert_report.sh
+  chmod 644 /home/node/.openclaw/workspace/alert_format.mjs
+  chown node:node /home/node/.openclaw/workspace/alert_report.sh /home/node/.openclaw/workspace/alert_format.mjs
+  echo "[entrypoint] installed alert scripts into workspace"
+fi
+
 # Write Monday API key to workspace
 if [ -n "$MONDAY_API_KEY" ]; then
   echo "$MONDAY_API_KEY" > /home/node/.openclaw/workspace/.monday_key

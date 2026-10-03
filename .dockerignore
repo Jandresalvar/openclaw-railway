@@ -3,3 +3,5 @@
 !entrypoint.sh
 !monday_report.sh
 !monday_format.mjs
+!alert_report.sh
+!alert_format.mjs
