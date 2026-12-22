@@ -1,8 +1,11 @@
 #!/bin/sh
-# Reporte diario Monday - TODO deterministico aqui. Uso: monday_report.sh "<Nombre saludo>"
+# Reporte diario Monday - TODO deterministico aqui. Uso: monday_report.sh
 # Fetch dinamico de todos los grupos "/ Mes Actual", calcula y arma el reporte COMPLETO.
 # Imprime "HTTP_CODE=<code>" y, si 200, el mensaje final listo (Haiku solo lo relaya).
-NAME="${1:-Andrés}"
+# Desde Dic 2026 el reporte va a UN canal de Slack: saludo fijo "equipo". El argumento
+# que aun pasa el prompt del cron ("Andrés") se ignora a proposito, asi no hay que
+# reescribir el mensaje del cron (alert_format.mjs valida este mismo saludo).
+NAME="equipo"
 BOARD=18431657320
 COLS='[\"fecha\", \"generados\", \"pre_aprobados\", \"pre_rechazados\"]'
 DIR=$(dirname "$0")

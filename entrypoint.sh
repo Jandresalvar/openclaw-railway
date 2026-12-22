@@ -123,4 +123,20 @@ chown 1000:1000 /home/node/.npm
 #   cannot create new dirs in; point SQLite/cache temp at writable /tmp instead
 su -m -s /bin/sh node -c 'export HOME=/home/node; export TMPDIR=/tmp; export XDG_CACHE_HOME=/tmp; cd /app && node openclaw.mjs plugins install @openclaw/whatsapp --force --accept-capabilities 2>&1' && echo "[entrypoint] whatsapp plugin installed" || echo "[entrypoint] whatsapp install failed (see above)"
 
+# Slack channel (daily report + alert go to one Slack channel). Only when the 3 Railway
+# env vars exist: SLACK_APP_TOKEN (xapp-, Socket Mode), SLACK_BOT_TOKEN (xoxb-),
+# SLACK_REPORT_CHANNEL_ID (C...). Slack is NOT bundled in core 2026.8.2 -> install the
+# plugin PINNED to 2026.8.2 (latest needs core >=2026.9.8). The channels.slack block is
+# injected only if the install succeeded, after it (install may write to the config), and
+# tokens are env SecretRefs so no secret lands in openclaw.json.
+if [ -n "$SLACK_APP_TOKEN" ] && [ -n "$SLACK_BOT_TOKEN" ] && [ -n "$SLACK_REPORT_CHANNEL_ID" ]; then
+  if su -m -s /bin/sh node -c 'export HOME=/home/node; export TMPDIR=/tmp; export XDG_CACHE_HOME=/tmp; cd /app && node openclaw.mjs plugins install @openclaw/slack@2026.8.2 --force --accept-capabilities 2>&1'; then
+    echo "[entrypoint] slack plugin installed"
+    node -e 'const fs=require("fs");const p="/home/node/.openclaw/openclaw.json";try{const c=JSON.parse(fs.readFileSync(p,"utf8"));const env=(id)=>({source:"env",provider:"default",id});c.channels=c.channels||{};c.channels.slack={enabled:true,mode:"socket",appToken:env("SLACK_APP_TOKEN"),botToken:env("SLACK_BOT_TOKEN"),groupPolicy:"allowlist",joinIntro:false,channels:{[process.env.SLACK_REPORT_CHANNEL_ID]:{requireMention:true}}};fs.writeFileSync(p,JSON.stringify(c,null,2));console.log("[entrypoint] set channels.slack");}catch(e){console.log("[entrypoint] slack config inject skipped:",e.message);}'
+    chown node:node /home/node/.openclaw/openclaw.json
+  else
+    echo "[entrypoint] slack install failed (see above); slack NOT configured"
+  fi
+fi
+
 exec su -m -s /bin/sh node -c 'export HOME=/home/node; export TMPDIR=/tmp; export XDG_CACHE_HOME=/tmp; cd /app && exec node openclaw.mjs gateway --allow-unconfigured'
