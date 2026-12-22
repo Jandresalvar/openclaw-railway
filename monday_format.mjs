@@ -40,7 +40,9 @@ const blocks = groups.map((g) => {
     const dcell = cv.find((c) => c.column?.title === COL.date);
     return (dcell?.text || '') === yest;
   });
-  const head = `📋 *Campaña ${g.title}*`;
+  // Doble asterisco: OpenClaw trata la salida como Markdown y la convierte a mrkdwn de
+  // Slack (**x** -> *x* negrita). Con uno solo (*x*, estilo WhatsApp) sale en cursiva.
+  const head = `📋 **Campaña ${g.title}**`;
   if (items.length === 0) return `${head}\n⚫ Campaña apagada`;
   let gen = 0, apr = 0, den = 0;
   for (const it of items) {
